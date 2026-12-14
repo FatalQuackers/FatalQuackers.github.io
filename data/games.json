@@ -1,6 +1,225 @@
 {
-  "updated": "2026-12-13T21:53:21.127Z",
+  "updated": "2026-12-14T11:09:37.530Z",
+  "studio": {
+    "name": "RUSHED",
+    "url": "https://fatalquackers.github.io/rushed/",
+    "founders": [
+      "FatalQuackers",
+      "SHARKDEV_ALT2"
+    ],
+    "branches": [
+      {
+        "id": 35022311,
+        "name": "Toaster Productionz",
+        "lead": "FatalQuackers",
+        "url": "https://www.roblox.com/communities/35022311/Toaster-Productionz#!/about",
+        "note": "Roblox development group under RUSHED.",
+        "members": 154,
+        "icon": "https://tr.rbxcdn.com/180DAY-2baf87bf9d88511060312e29d216b2ab/150/150/Image/Png/noFilter",
+        "games": 1
+      },
+      {
+        "id": 1054269862,
+        "name": "To have Fun!!",
+        "lead": "SHARKDEV_ALT2",
+        "url": "https://www.roblox.com/communities/1054269862/To-have-Fun#!/about",
+        "note": "Roblox development group under RUSHED.",
+        "members": 119,
+        "icon": "https://tr.rbxcdn.com/180DAY-3d3bb7a5fe9ea63b463a43daf9737222/150/150/Image/Png/noFilter",
+        "games": 0
+      },
+      {
+        "id": 947307338,
+        "name": "Mine Ccu",
+        "lead": "demone9084",
+        "url": "https://www.roblox.com/communities/947307338/Mine-Ccu#!/about",
+        "note": "Partner group that publishes Throw Trident For Animals.",
+        "members": 3283,
+        "icon": "https://tr.rbxcdn.com/180DAY-cc2b7db9a0ae0a4f831308338ccc5f5c/150/150/Image/Png/noFilter",
+        "games": 1
+      },
+      {
+        "id": 336287683,
+        "name": "GG Community!",
+        "lead": "demone9084",
+        "url": "https://www.roblox.com/communities/336287683/GG-Community#!/about",
+        "note": "Group that publishes Guess My Snack!",
+        "members": 191,
+        "icon": "https://tr.rbxcdn.com/180DAY-dda813b281cef05bd63440320e6c4e88/150/150/Image/Png/noFilter",
+        "games": 1
+      }
+    ],
+    "totals": {
+      "visits": 7024642,
+      "playing": 1156,
+      "games": 7,
+      "members": 3747,
+      "branches": 4,
+      "allVisits": 7025419,
+      "allPlaying": 1156
+    }
+  },
   "games": [
+    {
+      "universeId": 9745798212,
+      "placeId": 139574563597312,
+      "name": "Push the Rock",
+      "description": "Welcome to Push the Rock!\n\n✨ Push your rock all the way to the top!\n💨 Slide down at high speed to collect coins!\n🐦 Unlock mythical partners to boost your run!\n🌍 Unlock new maps and go even further!\n\nRemember to like & favorite the game for updates! 👍⭐",
+      "creator": "Studio Stinky",
+      "creatorType": "Group",
+      "creatorId": 36053012,
+      "genre": "All",
+      "playing": 0,
+      "visits": 2996610,
+      "favorites": 176762,
+      "maxPlayers": 18,
+      "upVotes": 30414,
+      "downVotes": 1450,
+      "created": "2026-02-17T13:46:40.093Z",
+      "updated": "2026-09-30T03:31:11.521Z",
+      "icon": "https://tr.rbxcdn.com/180DAY-94cfe2e54c672af4d84e8f1894f965bb/512/512/Image/Png/noFilter",
+      "thumbnails": [
+        "https://tr.rbxcdn.com/180DAY-e9856afa1e4d0b325fe32184c7d1feec/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-2c393ed5d623e79ac0afb83e8e449f45/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-0e98d1176d7e9fa59421ca8347552419/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-131427b2ee9106089360048ae5aefdb8/768/432/Image/Png/noFilter"
+      ],
+      "rushed": true,
+      "branch": "RUSHED"
+    },
+    {
+      "universeId": 10777208864,
+      "placeId": 72522098600664,
+      "name": "Leviathan Playground",
+      "description": "🐙 Welcome to LEVIATHAN PLAYGROUND! 🌊\n\nBecome a TERRIFYING sea monster and dominate the ABYSS! 💥 Hunt creatures, cause MASSIVE destruction, earn XP, and unlock even MORE POWERFUL leviathans!\n\n🔥 HOW TO PLAY:  \n🐉 Become a GIANT LEVIATHAN!  \n💥 Destroy EVERYTHING in your path!  \n🦈 Hunt and devour creatures to earn XP!  \n⭐ Grow STRONGER and unlock new abilities!  \n🔓 Unlock NEW terrifying sea monsters!  \n🌊 Explore the DARK DEPTHS of the ocean!  \n👑 Become the ULTIMATE ruler of the abyss!\n\n👑 Can you unlock EVERY leviathan?\n\n👍 LIKE & FAVORITE the game for more updates!",
+      "creator": "Giant Leviathan",
+      "creatorType": "Group",
+      "creatorId": 980321906,
+      "genre": "All",
+      "playing": 1038,
+      "visits": 2593384,
+      "favorites": 6630,
+      "maxPlayers": 8,
+      "upVotes": 937,
+      "downVotes": 162,
+      "created": "2026-11-16T21:26:12.996Z",
+      "updated": "2026-12-08T06:37:17.632Z",
+      "icon": "https://tr.rbxcdn.com/180DAY-0521a73ef3731afd8b6228cf3c69a7ea/512/512/Image/Png/noFilter",
+      "thumbnails": [
+        "https://tr.rbxcdn.com/180DAY-2044ee07c896aba151fe8b20abf1b6b9/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-70bb877e4bbdaf8f5c58e95509e0b037/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-ccf386076b9f68264126e1685f2b238c/768/432/Image/Png/noFilter"
+      ],
+      "rushed": true,
+      "branch": "RUSHED"
+    },
+    {
+      "universeId": 10615385321,
+      "placeId": 94808001424784,
+      "name": "+1 Ninja Monkey Escape [W2🧑‍💻]",
+      "description": "Welcome to +1 Ninja Monkey Escape ⚡\n\n🏃Run and get much faster\n⚠️ Try your best to survive\n🐒 Unlock new Ninja Monkeys\n🔥 Rebirth and conquer obstacles\n\nSupport the game by leaving a like and favorite! 👍",
+      "creator": "Schedule!",
+      "creatorType": "Group",
+      "creatorId": 35829928,
+      "genre": "All",
+      "playing": 2,
+      "visits": 1317071,
+      "favorites": 260675,
+      "maxPlayers": 15,
+      "upVotes": 4329,
+      "downVotes": 206,
+      "created": "2026-08-02T03:53:24.331Z",
+      "updated": "2026-09-29T20:51:23.293Z",
+      "icon": "https://tr.rbxcdn.com/180DAY-d23c84e9f3bc4fae2ec65fc3a63a60b1/512/512/Image/Png/noFilter",
+      "thumbnails": [
+        "https://tr.rbxcdn.com/180DAY-4877bd4de89e718fae680da071c155dc/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-76e9b6400bb6d459fd2ad4c23401905e/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-7c6b1e161f62c46f113415448d9c4ca4/768/432/Image/Png/noFilter"
+      ],
+      "rushed": true,
+      "branch": "RUSHED"
+    },
+    {
+      "universeId": 10775885307,
+      "placeId": 73075126134235,
+      "name": "[🍀x3 LUCK] Butterfly Reborn",
+      "description": "🦋 BUTTERFLY KNIFE SIMULATOR!\n\n⚔️ Upgrade your butterfly knife and unlock powerful evolutions!\n📦 Unlock new cases to open unique butterfly knifes!\n🌎 Discover new worlds & locations as you progress!\n\n💥 Perform insane balisong tricks to gain strength!\n📈 Train harder, grow faster, dominate the leaderboard!\n🏆 Become the ultimate knife master!\n\n⭐️ Don’t forget to LIKE 👍 and FAVORITE ⭐️ the game!\n\n🔥 Join our group for exclusive rewards & future updates!",
+      "creator": "Blazing Swag",
+      "creatorType": "Group",
+      "creatorId": 88898603,
+      "genre": "All",
+      "playing": 116,
+      "visits": 86021,
+      "favorites": 264,
+      "maxPlayers": 12,
+      "upVotes": 34,
+      "downVotes": 33,
+      "created": "2026-11-11T11:52:25.481Z",
+      "updated": "2026-12-14T10:37:20.764Z",
+      "icon": "https://tr.rbxcdn.com/180DAY-f6548272fa18d3c5ae64a7d4349909db/512/512/Image/Png/noFilter",
+      "thumbnails": [
+        "https://tr.rbxcdn.com/180DAY-bdfae1e9b9f07f1fb466ae1f03834142/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-426d8a42ee655f73fce1f573f14def7e/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-ed663c389d089a47a4d46b9942e8926e/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-39a4295368fad4bc6e1623367b1833a6/768/432/Image/Png/noFilter"
+      ],
+      "rushed": true,
+      "branch": "RUSHED"
+    },
+    {
+      "universeId": 10763523861,
+      "placeId": 70376140242338,
+      "name": "[UPD🍕] Guess My Snack!",
+      "description": "[🍕] Guess My Snack!\n🔥 Welcome to the ultimate food face-off! Guess My Snack! is a fun and fast-paced game where you challenge players in thrilling 1v1 to guess the correct snack first!\n🏆 HOW TO PLAY & REWARDS:\n• Face off against other players in intense 1v1 matches.\n• Guess the snack quickly to claim awesome rewards.\n• Collect Money and Wins every time you beat your opponent.\nTHE SHOP:\nSpend your hard-earned Wins and Cash in the shop! Unlock cool chairs, unique items, and custom gear to show off your style!\nCan you guess them all? Jump in and play now! 🍕✨",
+      "creator": "GG Community!",
+      "creatorType": "Group",
+      "creatorId": 336287683,
+      "genre": "All",
+      "playing": 0,
+      "visits": 21787,
+      "favorites": 98,
+      "maxPlayers": 30,
+      "upVotes": 18,
+      "downVotes": 11,
+      "created": "2026-08-27T14:48:55.318Z",
+      "updated": "2026-11-21T18:50:27.527Z",
+      "icon": "https://tr.rbxcdn.com/180DAY-fa7c921d162b9afa6b2213dc16ea47b3/512/512/Image/Png/noFilter",
+      "thumbnails": [
+        "https://tr.rbxcdn.com/180DAY-3ccffbd7a1b5566fc12c3f27588259d7/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-2ae6a2f69f918ab0a0b5a7407d7f9307/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-273ac1142f0d0d08c51eacf0a0a58ba0/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-f614e60c0400049d57fc1a485a16bbd1/768/432/Image/Png/noFilter"
+      ],
+      "rushed": true,
+      "branch": "GG Community!"
+    },
+    {
+      "universeId": 10776367528,
+      "placeId": 125215652562847,
+      "name": "[🔱] Throw Trident For Animals",
+      "description": "🔱 Welcome to Throw Trident For Animals!\nTrain your Throw Power, launch powerful tridents across wild biomes, and catch the rarest animals in the world! 🐉✨\nHOW TO PLAY:\n💪 Train to increase your throwing distance and power!\n🔱 Throw your trident into distant zones to catch rare and mythical animals!\n🏠 Collect animals in your base to earn cash every second—even while offline!\n⚡ Upgrade your tridents, unlock new biomes, and discover secret beasts\n👍 Like & Favorite the game for free codes and weekly updates!",
+      "creator": "Mine Ccu",
+      "creatorType": "Group",
+      "creatorId": 947307338,
+      "genre": "All",
+      "playing": 0,
+      "visits": 8959,
+      "favorites": 1138,
+      "maxPlayers": 5,
+      "upVotes": 32,
+      "downVotes": 5,
+      "created": "2026-11-13T15:08:57.687Z",
+      "updated": "2026-12-14T06:33:38.001Z",
+      "icon": "https://tr.rbxcdn.com/180DAY-5eb05cb82a4aaf4b09503d5ac915ae62/512/512/Image/Png/noFilter",
+      "thumbnails": [
+        "https://tr.rbxcdn.com/180DAY-fb1e2718650e8539fc8ee6bafeb46cc8/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-ba663d60a67ea1e74e4c439f7e450be9/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-0a6af94a34ad690f6644b95e63f9b7c1/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-fcacf92d78cd8edd0d48ee700122a200/768/432/Image/Png/noFilter"
+      ],
+      "rushed": true,
+      "branch": "Mine Ccu"
+    },
     {
       "universeId": 10209610068,
       "placeId": 122389212847304,
@@ -8,6 +227,7 @@
       "description": "🎣 Cast your line. Build your aquarium. Become a legend.\n\nExplore a vibrant fishing world filled with rare catches, \npowerful mutations, and surprises lurking beneath the surface.\nEvery fish tells a story — what will yours be?\n\n🐟 FISHING\n- Dozens of unique fish to discover across different biomes\n- Rare Mutations that change everything\n- Special weather events that shake up the world\n\n🏠 AQUARIUM\n- Build and customize your personal Aquarium\n- Place fish to earn passive Shellies over time\n- Claim offline earnings when you return\n\n🌦️ WEATHER EVENTS\n- Dynamic weather system with real effects\n- Bee Events, Frost, Rain and more\n- Server-wide Luck boosts for everyone\n\n🛒 SHOP\n- Upgrade your Rods, Bobbers & Baits\n- Unlock rare equipment from the Equipment Bag\n- Trade and collect to complete your collection\n\n✨ RECENT UPDATES\n🪲 Bee Event — Pollinated mutations now live\n❄️ Frost Weather — Freeze your catches\n🌊 Aquarium System — Passive income overhaul\n💰 Offline Earnings — Your fish work whi",
       "creator": "Toaster Productionz",
       "creatorType": "Group",
+      "creatorId": 35022311,
       "genre": "All",
       "playing": 0,
       "visits": 810,
@@ -20,7 +240,9 @@
       "icon": "https://tr.rbxcdn.com/180DAY-fce36b6f11991a69ca2cd4d438c92945/512/512/Image/Png/noFilter",
       "thumbnails": [
         "https://tr.rbxcdn.com/180DAY-3328d0d659157325a57e4133d5a19eca/768/432/Image/Png/noFilter"
-      ]
+      ],
+      "rushed": true,
+      "branch": "Toaster Productionz"
     },
     {
       "universeId": 9987937044,
@@ -29,6 +251,7 @@
       "description": "",
       "creator": "kianmeister",
       "creatorType": "User",
+      "creatorId": 489642564,
       "genre": "All",
       "playing": 0,
       "visits": 694,
@@ -43,7 +266,9 @@
         "https://tr.rbxcdn.com/180DAY-87200f720b9a8c2deb45573e39373800/768/432/Image/Png/noFilter",
         "https://tr.rbxcdn.com/180DAY-8996ef4f0154a0a92b086136d6721b22/768/432/Image/Png/noFilter",
         "https://tr.rbxcdn.com/180DAY-fe6168acf6039582fbf212ca04863dc7/768/432/Image/Png/noFilter"
-      ]
+      ],
+      "rushed": false,
+      "branch": null
     },
     {
       "universeId": 10034989417,
@@ -52,6 +277,7 @@
       "description": "⚡ RACE FOR POWER ⚡\nWelcome to Race for Power, the ultimate test of speed and strategy! Train your heart out, hatch legendary companions, and leave your competition in the dust to become the fastest legend in the universe!\n\n🔥 HOW TO PLAY:\n\n💪 TRAIN: Click to build up your Power and increase your top speed!\n\n🏁 RACE: Enter the racing gates and sprint to the finish line before time runs out!\n\n🏆 WIN: Earn Wins for every race you complete to unlock epic new Worlds!\n\n🐾 COLLECT: Hatch eggs to find powerful pets that multiply your gains!\n\n🛠️ CRAFT: Combine your pets to create Golden and Void versions for insane boosts!\n\n🎡 SPIN: Try your luck at the Daily Wheel for free boosts and secret rewards!\n\n✨ FEATURES:\n\n🌍 Explore unique zones with specialized training areas.\n\n📈 Rank up from a \"Slowpoke\" to a \"Speed God.\"\n\n🐱 Pet System: Hundreds of pets to collect and trade.\n\n💎 Daily Rewards: The more you play, the more you earn!\n\n🚀 THE CORE LOOP:\nTrain → Race → Win → Upgrade → Repeat. Do you ha",
       "creator": "Quackers Interactive",
       "creatorType": "Group",
+      "creatorId": 5526461,
       "genre": "All",
       "playing": 0,
       "visits": 83,
@@ -67,7 +293,9 @@
         "https://tr.rbxcdn.com/180DAY-1ef79222b5162d4e1be65b7489165810/768/432/Image/Png/noFilter",
         "https://tr.rbxcdn.com/180DAY-ef7acb4dd6482501b6c7f3c15b30f837/768/432/Image/Png/noFilter",
         "https://tr.rbxcdn.com/180DAY-19c5745a138d8b209b842c618c897548/768/432/Image/Png/noFilter"
-      ]
+      ],
+      "rushed": false,
+      "branch": null
     }
   ]
 }
