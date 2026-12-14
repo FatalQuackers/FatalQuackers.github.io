@@ -1,6 +1,22 @@
 {
-  "_help": "Add your Roblox games here. places = place IDs (the number in roblox.com/games/<ID>/...). groups / users = Roblox group or user IDs; every public game they own is added automatically.",
-  "places": [122389212847304, 136622842983476, 107246293141946],
-  "groups": [],
-  "users": []
+  "_help": "Add your Roblox games here. places = place IDs (the number in roblox.com/games/<ID>/...). groups = Roblox group IDs (a number, or an object with id/name/lead/url); every public game they own is added automatically. users = Roblox user IDs. rushed = RUSHED studio settings: games in rushed.places are tagged RUSHED, and rushed.supabase adds games published from the RUSHED dashboard (site_games).",
+  "places": [139574563597312, 94808001424784, 73075126134235, 122389212847304, 136622842983476, 107246293141946],
+  "groups": [
+    { "id": 35022311, "name": "Toaster Productionz", "lead": "FatalQuackers", "url": "https://www.roblox.com/communities/35022311/Toaster-Productionz#!/about", "note": "Roblox development group under RUSHED." },
+    { "id": 1054269862, "name": "To have Fun!!", "lead": "SHARKDEV_ALT2", "url": "https://www.roblox.com/communities/1054269862/To-have-Fun#!/about", "note": "Roblox development group under RUSHED." },
+    { "id": 947307338, "name": "Mine Ccu", "lead": "demone9084", "url": "https://www.roblox.com/communities/947307338/Mine-Ccu#!/about", "note": "Partner group that publishes Throw Trident For Animals." },
+    { "id": 336287683, "name": "GG Community!", "lead": "demone9084", "url": "https://www.roblox.com/communities/336287683/GG-Community#!/about", "note": "Group that publishes Guess My Snack!" }
+  ],
+  "users": [],
+  "rushed": {
+    "name": "RUSHED",
+    "url": "https://fatalquackers.github.io/rushed/",
+    "founders": ["FatalQuackers", "SHARKDEV_ALT2"],
+    "places": [139574563597312, 94808001424784, 73075126134235],
+    "supabase": {
+      "supabaseUrl": "https://ddaxsaaqljibhhatyhpz.supabase.co",
+      "supabaseAnonKey": "sb_publishable_Dve2F1XY0U5lWRtLfVw6CQ_4Qi3jm9w",
+      "endpoint": "/rest/v1/site_games?select=universe_id,place_id,name,label,url,genre,thumb_url&order=created_at.desc"
+    }
+  }
 }
