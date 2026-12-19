@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14171d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Room-Fit · Hobestluk · Ovaro Hazel · Gazecaia</title>
+<style>
+:root{--bg:#0f1115;--panel:rgba(20,23,29,.94);--card:#1a1e25;--line:#2a2f38;--txt:#e8eaed;--mut:#9aa3ad;--acc:#7cc4ff;--ok:#5ee08a;--warn:#ffb84d;--bad:#ff5d5d;--dim:#ffd166}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#14171d;border-bottom:1px solid var(--line);z-index:5}
+.brand{min-width:0}.brand b{display:block;font-size:15px;letter-spacing:.2px}.brand span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;background:#0b0d10;border:1px solid var(--line);border-radius:10px;padding:3px;flex-shrink:0}
+.tabs button{border:0;background:none;padding:7px 11px;border-radius:7px;font-weight:600;font-size:13px;color:var(--mut)}
+.tabs button.on{background:#2a3140;color:#fff}
+main{position:relative;flex:1;min-height:0}
+.tab{position:absolute;inset:0;display:none}
+.tab.active{display:block}
+#tab-plan.active{display:flex;flex-direction:column}
+
+/* ---------- 3D view ---------- */
+#bg{position:absolute;inset:0;background:#000}
+#bg video,#bg img{position:absolute;inset:0;width:100%;height:100%}
+#vid{object-fit:cover}#photo{object-fit:contain}
+#stage{position:absolute;inset:0}
+#stage canvas{display:block;touch-action:none}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#labels .dl{position:absolute;left:0;top:0;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.68);color:var(--dim);font-weight:700;font-size:12px;white-space:nowrap;will-change:transform}
+.cfgbar{position:absolute;top:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 8px;pointer-events:none}
+.prow{display:flex;gap:6px;max-width:100%;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding:1px}.prow::-webkit-scrollbar{display:none}.prow:empty{display:none}
+.prow .chip{flex:0 0 auto}
+.chip{border:1px solid var(--line);background:rgba(16,19,24,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:600;line-height:1.1;text-align:center}
+.chip small{display:block;font-weight:500;color:var(--mut);font-size:10px;margin-top:2px}
+.chip.on{background:#e8eaed;color:#111;border-color:#e8eaed}.chip.on small{color:#444}
+#hint{position:absolute;top:104px;left:50%;transform:translateX(-50%);max-width:92%;background:rgba(0,0,0,.6);color:#dfe3e8;font-size:12px;padding:6px 10px;border-radius:8px;text-align:center}
+#hint:empty{display:none}
+#arui{position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(16px + env(safe-area-inset-bottom));pointer-events:auto;display:flex;flex-direction:column;gap:10px;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+#arui[hidden]{display:none}
+#arStatus{background:rgba(0,0,0,.65);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{border:1px solid var(--line);background:#222833;border-radius:10px;padding:9px 12px;font-weight:600;font-size:13px}
+.btn.pri{background:var(--acc);color:#06121d;border-color:var(--acc)}
+.btn.on{background:#e8eaed;color:#111}
+.btn.big{font-size:18px;padding:8px 14px}
+.btn:disabled{opacity:.45}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);border-radius:14px 14px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.modes button{border:1px solid var(--line);background:#1d222b;border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700;line-height:1.15}
+.modes button span{display:block;font-size:17px;margin-bottom:2px}
+.modes button.on{background:var(--acc);color:#06121d;border-color:var(--acc)}
+.modes button.na{opacity:.55}
+.ctrls{margin-top:8px}
+.ctrls section{display:none}.ctrls section.show{display:block}
+.toggle-ctrls{display:block;margin:6px auto 0;border:0;background:none;color:var(--mut);font-size:12px}
+.sl{display:grid;grid-template-columns:62px 1fr 52px;align-items:center;gap:8px;margin:4px 0;font-size:12px;color:var(--mut)}
+.sl b{color:var(--txt);text-align:right;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.note{font-size:11.5px;color:var(--mut);margin:6px 0 0}
+.collapsed .ctrls{display:none}
+
+/* ---------- planner ---------- */
+#pwrap{position:relative;flex:1 1 auto;min-height:240px;background:#101318}
+#pcanvas{position:absolute;inset:0;touch-action:none}
+#pstatus{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:center;pointer-events:none}
+#pstatus span{background:rgba(0,0,0,.65);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+#ppanel{flex:0 0 auto;max-height:50%;overflow:auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#14171d;-webkit-overflow-scrolling:touch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mut)}
+.fld input,.fld select{background:#0f1217;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--txt);font-size:15px;width:100%}
+.clr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.clr div{background:#0f1217;border:1px solid var(--line);border-radius:9px;padding:6px;text-align:center}
+.clr span{display:block;font-size:10.5px;color:var(--mut)}
+.clr b{font-size:16px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.list{display:flex;flex-wrap:wrap;gap:6px}
+.list button{border:1px solid var(--line);background:#0f1217;border-radius:999px;padding:6px 10px;font-size:12px}
+.list button.on{border-color:var(--acc);color:var(--acc)}
+.cfgrow{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.cfgrow .chip{flex:1 1 0;min-width:90px}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#0b0d10;border:1px solid var(--line);color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);z-index:1}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><b>Room-Fit AR</b><span id="brandSub">Hobestluk · Ovaro Hazel · Gazecaia</span></div>
+    <nav class="tabs"><button data-tab="view" class="on">3D &amp; AR</button><button data-tab="plan">Planner</button></nav>
+  </header>
+  <main>
+    <!-- ================= 3D / AR TAB ================= -->
+    <section id="tab-view" class="tab active">
+      <div id="bg"><video id="vid" playsinline muted autoplay hidden></video><img id="photo" alt="" hidden></div>
+      <div id="loading">Loading 3D…</div>
+      <div id="stage"></div>
+      <div id="hud">
+        <div id="labels"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>
+        <div class="cfgbar xr-noselect"><div class="prow prodChips"></div><div class="prow cfgChips"></div></div>
+        <div id="hint"></div>
+        <div id="arui" class="xr-noselect" hidden>
+          <div id="arStatus">Move your phone slowly to find the floor…</div>
+          <div class="row">
+            <button class="btn big" id="arRotL" aria-label="Rotate left">⟲</button>
+            <button class="btn big" id="arRotR" aria-label="Rotate right">⟳</button>
+            <button class="btn" id="arLock">Lock</button>
+            <button class="btn" id="arDims">Dims</button>
+            <button class="btn pri" id="arExit">Exit AR</button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet" id="sheet">
+        <div class="modes">
+          <button data-mode="preview" class="on"><span>🧊</span>3D</button>
+          <button data-mode="ar" id="btnAR"><span>📱</span>AR</button>
+          <button data-mode="camera"><span>📷</span>Camera</button>
+          <button data-mode="photo"><span>🖼️</span>Photo</button>
+        </div>
+        <div class="ctrls">
+          <section data-for="preview">
+            <div class="row">
+              <button class="btn" data-act="dims">Dimensions</button>
+              <button class="btn" data-act="resetView">Reset view</button>
+              <button class="btn" data-act="snap">Save image</button>
+            </div>
+            <p class="note" id="dimText"></p>
+          </section>
+          <section data-for="ar">
+            <div class="row">
+              <button class="btn pri" data-act="nativeAR">📱 Open life-size AR</button>
+              <button class="btn" data-act="webxr">Try in-browser AR</button>
+            </div>
+            <p class="note" id="nativeNote"></p>
+            <p class="note" id="arNote">Checking AR support…</p>
+          </section>
+          <section data-for="overlay">
+            <div class="sl">Height<input type="range" id="camH" min="0.6" max="2.2" step="0.01"><b id="camHv"></b></div>
+            <div class="sl">Tilt<input type="range" id="tilt" min="0" max="80" step="0.5"><b id="tiltv"></b></div>
+            <div class="sl">Lens FOV<input type="range" id="fov" min="30" max="100" step="0.5"><b id="fovv"></b></div>
+            <div class="row" style="margin-top:6px">
+              <button class="btn" data-act="gyro" id="gyroBtn">Gyro</button>
+              <button class="btn" data-act="grid">Grid</button>
+              <button class="btn" data-act="dims">Dims</button>
+              <button class="btn" data-act="resetObj">Reset</button>
+              <button class="btn photoOnly" data-act="pickPhoto">New photo</button>
+              <button class="btn pri" data-act="snap">Save</button>
+            </div>
+            <p class="note" id="ovNote"></p>
+          </section>
+        </div>
+        <button class="toggle-ctrls" id="toggleCtrls">▾ hide controls</button>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </section>
+
+    <!-- ================= PLANNER TAB ================= -->
+    <section id="tab-plan" class="tab">
+      <div id="pwrap"><canvas id="pcanvas"></canvas><div id="pstatus"><span id="pstat">—</span></div></div>
+      <div id="ppanel">
+        <div class="card">
+          <h3>Wall clearances</h3>
+          <div class="clr" id="clr"></div>
+          <p class="note" id="nearest"></p>
+          <p class="note">Green ≥ 60 cm (comfortable walkway) · amber = tight · red = outside the room. Drag items on the plan; they snap to walls.</p>
+        </div>
+        <div class="card">
+          <h3>Furniture</h3>
+          <div class="cfgrow pProdChips"></div>
+          <div class="cfgrow pCfgChips"></div>
+          <div class="sl">Rotate<input type="range" id="bagRot" min="0" max="359" step="1"><b id="bagRotv"></b></div>
+          <div class="row" style="justify-content:flex-start">
+            <button class="btn" data-pact="bag90">⟳ 90°</button>
+            <button class="btn" data-pact="bagCenter">Center</button>
+            <button class="btn" data-pact="bagCorner">Corner</button>
+            <button class="btn" data-pact="selBag">Select</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Room (cm)</h3>
+          <div class="grid2">
+            <label class="fld">Width (left↔right)<input type="number" id="roomW" inputmode="numeric" min="100" max="2000"></label>
+            <label class="fld">Length (top↕bottom)<input type="number" id="roomL" inputmode="numeric" min="100" max="2000"></label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Obstacles</h3>
+          <div class="list" id="presets">
+            <button data-preset="door">+ Door swing</button><button data-preset="bed">+ Bed</button>
+            <button data-preset="sofa">+ Sofa</button><button data-preset="desk">+ Desk</button>
+            <button data-preset="wardrobe">+ Wardrobe</button><button data-preset="tv">+ TV unit</button>
+            <button data-preset="custom">+ Custom block</button>
+          </div>
+          <p class="note" style="margin-top:8px">Tap an obstacle (on the plan or below) to edit it.</p>
+          <div class="list" id="olist" style="margin-top:6px"></div>
+          <div id="editor" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast"></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ======================== helpers & state ======================== */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const D2R = Math.PI / 180;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('bbfit:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('bbfit:' + k, JSON.stringify(v)); } catch {} }
+};
+let toastT;
+function toast(msg, ms = 2800) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+
+// Real product dimensions (metres). w = side-to-side, l = front-to-back, h = height.
+const PRODUCTS = {
+  hobestluk: { short: 'Hobestluk', name: 'Hobestluk Large Bean Bag', sub: 'Striped grey corduroy · 3-in-1', tag: 'Striped grey · 3-in-1', fabric: 'hob', configs: {
+    lounger: { name: 'Lounger Sofa',   w: 1.40, l: 1.92, h: 0.50 },
+    chair:   { name: 'Folded Chair',   w: 1.00, l: 1.10, h: 0.70 },
+    bed:     { name: 'Flat Floor Bed', w: 1.40, l: 2.00, h: 0.30 } } },
+  hazel: { short: 'Hazel', name: 'Ovaro Hazel Cinema Sofa', sub: 'Grey corduroy chaise · cup holders', tag: 'Corduroy chaise', fabric: 'hazel', configs: {
+    full:  { name: 'With back cushions', w: 1.20, l: 1.72, h: 0.89 },
+    frame: { name: 'Cushions off',       w: 1.20, l: 1.72, h: 0.68 } } },
+  gazecaia: { short: 'Gazecaia', name: 'Gazecaia Fireside Lounge', sub: 'Blue suede memory-foam lounge', tag: 'Blue suede lounge', fabric: 'gaz', configs: {
+    chair: { name: 'Fireside Lounge', w: 0.71, l: 0.89, h: 0.64 } } },
+};
+const PKEYS = Object.keys(PRODUCTS);
+const S = Object.assign({ prod: 'hobestluk', lastProd: 'hobestluk', cfgs: { hobestluk: 'lounger', hazel: 'full', gazecaia: 'chair' }, dims: true, grid: true, camH: 1.4, tilt: 30, fov: 65 }, store.get('view2', {}));
+if (S.prod !== 'all' && !PRODUCTS[S.prod]) S.prod = 'hobestluk';
+if (!PRODUCTS[S.lastProd]) S.lastProd = 'hobestluk';
+S.cfgs = Object.assign({ hobestluk: 'lounger', hazel: 'full', gazecaia: 'chair' }, S.cfgs);
+for (const k of PKEYS) if (!PRODUCTS[k].configs[S.cfgs[k]]) S.cfgs[k] = Object.keys(PRODUCTS[k].configs)[0];
+S.mode = 'preview'; S.gyro = false; S.tab = 'view';
+const saveView = () => store.set('view2', { prod: S.prod, lastProd: S.lastProd, cfgs: S.cfgs, dims: S.dims, grid: S.grid, camH: S.camH, tilt: S.tilt, fov: S.fov });
+const realProd = () => S.prod === 'all' ? S.lastProd : S.prod;
+const cfgOf = pk => PRODUCTS[pk].configs[S.cfgs[pk]];
+const fmt = m => Math.round(m * 100);
+let layout = { w: 1.4, l: 1.92, h: 0.5 };
+
+/* ======================== renderer / scene ======================== */
+const stage = $('#stage'), hud = $('#hud'), vid = $('#vid'), photo = $('#photo');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.enabled = true;
+renderer.setClearColor(0x000000, 0);
+stage.appendChild(renderer.domElement);
+$('#loading').remove();
+
+const scene = new THREE.Scene();
+const BG = new THREE.Color(0x1a1d23);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3a3a, 0.55));
+
+const prevCam = new THREE.PerspectiveCamera(45, 1, 0.02, 60);
+const ovCam = new THREE.PerspectiveCamera(65, 1, 0.02, 60);
+ovCam.rotation.order = 'YXZ';
+const controls = new OrbitControls(prevCam, renderer.domElement);
+controls.enableDamping = true; controls.minDistance = 0.8; controls.maxDistance = 20;
+controls.maxPolarAngle = Math.PI / 2 - 0.04;
+function resetView() { const L = layout, hf = 2 * Math.atan(Math.tan(prevCam.fov * D2R / 2) * prevCam.aspect), d = Math.max(Math.max(L.w, L.l) * 0.62 / Math.tan(hf / 2), Math.max(L.w, L.l, 1.2) * 1.15 + 1.2); prevCam.position.set(d * 0.62, d * 0.5, d * 0.8); controls.target.set(0, L.h * 0.45, 0); controls.update(); }
+
+// preview floor & grids
+const floor = new THREE.Mesh(new THREE.CircleGeometry(7, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 1 }));
+floor.receiveShadow = true; scene.add(floor);
+const gridPrev = new THREE.GridHelper(10, 20, 0x5d6573, 0x3a404a); // 50 cm cells
+gridPrev.material.transparent = true; gridPrev.material.opacity = 0.55; gridPrev.position.y = 0.002; scene.add(gridPrev);
+const gridOv = new THREE.GridHelper(12, 24, 0xffffff, 0xffffff);
+gridOv.material.transparent = true; gridOv.material.opacity = 0.38; gridOv.material.depthWrite = false; gridOv.visible = false; scene.add(gridOv);
+
+// anchor: everything that moves with the bean bag
+const anchor = new THREE.Group(); scene.add(anchor);
+const bag = new THREE.Group(); anchor.add(bag);
+const dimsG = new THREE.Group(); anchor.add(dimsG);
+const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(5, 5).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.4 }));
+shadowPlane.receiveShadow = true; shadowPlane.position.y = 0.003; anchor.add(shadowPlane);
+const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+sun.position.set(1.1, 3.2, 1.7); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 8 });
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.01;
+anchor.add(sun); anchor.add(sun.target);
+
+/* ======================== procedural fabrics ======================== */
+// One 20 cm tile → diffuse + bump + roughness canvases.
+// kind 'cord': wales + stripe bands; kind 'suede': quilted channels.
+function makeFabric({ kind = 'cord', tones, ribs = 22, seamW = 7, across = false, fiber = 0.09, N = 1024 }) {
+  const band = N / 2, ribW = band / ribs, sc = N / 1024, seamPx = seamW * sc, quiltPx = N / 2, groove = 9 * sc;
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
+  const cC = mk(), cN = mk(), cR = mk();
+  const xC = cC.getContext('2d'), xN = cN.getContext('2d'), xR = cR.getContext('2d');
+  const iC = xC.createImageData(N, N), iN = xN.createImageData(N, N), iR = xR.createImageData(N, N);
+  const hgt = new Float32Array(N * N);
+  const prof = new Float32Array(N), seam = new Float32Array(N), jit = new Float32Array(N), bandOf = new Uint8Array(N);
+  let seed = 1337; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let x = 0; x < N; x++) {
+    const b = Math.floor(x / band), lx = x - b * band, t = (lx % ribW) / ribW;
+    prof[x] = Math.pow(0.5 - 0.5 * Math.cos(t * Math.PI * 2), 0.55);
+    const e = Math.min(lx, band - lx); seam[x] = seamPx && e < seamPx ? 1 - e / seamPx : 0;
+    jit[x] = rnd() * 6.283; bandOf[x] = b % tones.length;
+  }
+  const c255 = v => v < 0 ? 0 : v > 255 ? 255 : v;
+  // c = across-the-wale coordinate, r = along-the-wale; "across" fabrics are written transposed
+  for (let r = 0; r < N; r++) {
+    let qp = 1, qg = 0;
+    if (kind === 'suede') { const t = (r % quiltPx) / quiltPx, e = Math.min(t, 1 - t) * quiltPx; qp = Math.pow(Math.sin(Math.PI * t), 0.35); qg = e < groove ? 1 - e / groove : 0; }
+    for (let c = 0; c < N; c++) {
+      const idx = across ? c * N + r : r * N + c, i = idx * 4, tc = tones[bandOf[c]];
+      let k, h, rv;
+      if (kind === 'cord') {
+        const p = prof[c], s = seam[c];
+        const f = (rnd() - 0.5) * fiber + Math.sin(r * 0.045 / sc + jit[c]) * 0.025 + Math.sin(r * 0.011 / sc + jit[c] * 0.3) * 0.02;
+        k = (0.66 + 0.34 * p + f) * (1 - 0.55 * s); h = p * (1 - s) * 0.85 + f * 0.2; rv = (0.93 - 0.24 * p + 0.06 * s + f * 0.2) * 255;
+      } else {
+        const f = (rnd() - 0.5) * fiber + Math.sin((c * 0.07 + r * 0.03) / sc) * 0.01;
+        k = (0.8 + 0.2 * qp + f) * (1 - 0.5 * qg); h = qp * (1 - qg) * 0.8 + f * 0.3; rv = (0.82 + f * 0.4 + 0.08 * qg) * 255;
+      }
+      hgt[idx] = h;
+      iC.data[i] = c255(tc[0] * k); iC.data[i + 1] = c255(tc[1] * k); iC.data[i + 2] = c255(tc[2] * k); iC.data[i + 3] = 255;
+      iR.data[i] = iR.data[i + 1] = iR.data[i + 2] = c255(rv); iR.data[i + 3] = 255;
+    }
+  }
+  // height → tangent-space normal map (wraps at the tile edges)
+  const str = 2.2 * sc;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = hgt[y * N + (x + 1) % N] - hgt[y * N + (x + N - 1) % N];
+    const dy = hgt[((y + 1) % N) * N + x] - hgt[((y + N - 1) % N) * N + x];
+    let nx = -dx * str * 4, ny = dy * str * 4, nz = 1; const l = Math.hypot(nx, ny, nz);
+    const i = (y * N + x) * 4;
+    iN.data[i] = (nx / l * 0.5 + 0.5) * 255; iN.data[i + 1] = (ny / l * 0.5 + 0.5) * 255; iN.data[i + 2] = (nz / l * 0.5 + 0.5) * 255; iN.data[i + 3] = 255;
+  }
+  xC.putImageData(iC, 0, 0); xN.putImageData(iN, 0, 0); xR.putImageData(iR, 0, 0);
+  const aniso = renderer.capabilities.getMaxAnisotropy();
+  const tex = cv => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t; };
+  const map = tex(cC); map.colorSpace = THREE.SRGBColorSpace; map.userData.mimeType = 'image/jpeg';
+  return { map, normal: tex(cN), rough: tex(cR) };
+}
+const FABRICS = {
+  hob:   N => ({ tex: makeFabric({ N, tones: [[158, 160, 164], [100, 103, 109]] }), sheen: 0.7 }),
+  hazel: N => ({ tex: makeFabric({ N, tones: [[132, 134, 138], [124, 126, 130]], ribs: 9, seamW: 0, across: true }), sheen: 0.75 }),
+  gaz:   N => ({ tex: makeFabric({ N, kind: 'suede', tones: [[44, 70, 128]], fiber: 0.06 }), sheen: 1.0 }),
+};
+const matCache = {};
+function fabricMat(key, N = 1024) {
+  const ck = key + N; if (matCache[ck]) return matCache[ck];
+  const f = FABRICS[key](N);
+  return matCache[ck] = new THREE.MeshPhysicalMaterial({
+    name: key, map: f.tex.map, normalMap: f.tex.normal, normalScale: new THREE.Vector2(1, 1), roughnessMap: f.tex.rough, roughness: 1, metalness: 0,
+    sheen: f.sheen, sheenRoughness: 0.55, sheenColor: new THREE.Color(key === 'gaz' ? 0x9fb6e8 : 0xd0d4da), envMapIntensity: 0.5
+  });
+}
+const darkMat = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.6 });
+
+/* ======================== pillow geometry ======================== */
+const TILE = 0.2; // metres per texture tile
+function pillowGeo(w, h, d, { r = 0.12, puff = 0.14, side = 0.03, seg = 28, wrinkle = 0.004, seed = 1 } = {}) {
+  const g = new THREE.BoxGeometry(w, h, d, seg, seg, seg);
+  const pos = g.attributes.position, nrm = g.attributes.normal;
+  const hx = w / 2, hy = h / 2, hz = d / 2, rr = Math.min(r, hx, hy, hz);
+  const ix = hx - rr, iy = hy - rr, iz = hz - rr;
+  const uv = new Float32Array(pos.count * 2);
+  const v = new THREE.Vector3(), q = new THREE.Vector3(), dir = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const nx = nrm.getX(i), ny = nrm.getY(i);
+    // ribs wrap across the width over top + long sides, run vertically on the ends
+    let u, vv;
+    if (Math.abs(nx) > 0.5) { u = v.y * Math.sign(nx) + hx; vv = v.z; }
+    else if (Math.abs(ny) > 0.5) { u = v.x; vv = v.z; }
+    else { u = v.x; vv = v.y; }
+    uv[i * 2] = u / TILE; uv[i * 2 + 1] = vv / TILE;
+    // round the box
+    q.set(clamp(v.x, -ix, ix), clamp(v.y, -iy, iy), clamp(v.z, -iz, iz));
+    dir.subVectors(v, q); const len = dir.length();
+    if (len > 1e-7) { dir.multiplyScalar(1 / len); v.copy(q).addScaledVector(dir, rr); } else dir.set(0, 1, 0);
+    // puff: domed top, softly bulging sides, flat-ish bottom
+    const a = v.x / hx, b = v.y / hy, c = v.z / hz;
+    const fx = Math.max(0, 1 - a * a), fy = Math.max(0, 1 - b * b), fz = Math.max(0, 1 - c * c);
+    if (v.y > 0) v.y += puff * h * fx * fz * (0.5 + 0.5 * b);
+    v.x += Math.sign(v.x) * side * w * fy * fz;
+    v.z += Math.sign(v.z) * side * d * fy * fx;
+    // fabric wrinkles
+    if (dir.y > -0.9) {
+      const wr = wrinkle * (Math.sin(v.x * 9 + seed) * Math.sin(v.z * 7 + seed * 2) + 0.6 * Math.sin(v.x * 23 + v.z * 17 + seed * 3) + 0.4 * Math.sin(v.y * 19 - v.z * 13 + seed));
+      v.addScaledVector(dir, wr);
+    }
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  // smooth normals across face seams (shared positions)
+  const map = new Map(), n = g.attributes.normal;
+  const key = i => `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
+  for (let i = 0; i < pos.count; i++) { const k = key(i); const acc = map.get(k) || [0, 0, 0]; acc[0] += n.getX(i); acc[1] += n.getY(i); acc[2] += n.getZ(i); map.set(k, acc); }
+  for (let i = 0; i < pos.count; i++) { const a = map.get(key(i)); const l = Math.hypot(a[0], a[1], a[2]) || 1; n.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); }
+  n.needsUpdate = true;
+  return g;
+}
+function piece(mat, w, h, d, o, x, y, z, rx = 0) {
+  const m = new THREE.Mesh(pillowGeo(w, h, d, o), mat);
+  m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = m.receiveShadow = true; return m;
+}
+
+/* ======================== product models ======================== */
+// Each model is sculpted roughly, then scaled so its bounding box is exactly the listed W × L × H.
+function makeItem(pk, ck, N = 1024) {
+  const P = PRODUCTS[pk], c = P.configs[ck], mat = fabricMat(P.fabric, N), g = new THREE.Group();
+  const add = (...a) => g.add(piece(mat, ...a));
+  if (pk === 'hobestluk') {
+    if (ck === 'bed') add(1.40, 0.27, 2.00, { r: 0.11, puff: 0.16, side: 0.02, seed: 2 }, 0, 0.135, 0);
+    else if (ck === 'lounger') {
+      add(1.40, 0.28, 1.92, { r: 0.12, puff: 0.15, side: 0.025, seed: 3 }, 0, 0.14, 0);
+      add(1.38, 0.22, 0.58, { r: 0.10, puff: 0.22, side: 0.04, seed: 5 }, 0, 0.38, -0.96 + 0.30, -0.06);
+    } else {
+      add(1.00, 0.38, 1.10, { r: 0.13, puff: 0.12, side: 0.04, seed: 7 }, 0, 0.19, 0);
+      add(1.00, 0.48, 0.34, { r: 0.13, puff: 0.10, side: 0.08, seed: 9 }, 0, 0.46, -0.55 + 0.18, -0.14);
+      add(0.18, 0.20, 0.72, { r: 0.08, puff: 0.12, side: 0.06, seed: 11 }, -0.41, 0.46, 0.15);
+      add(0.18, 0.20, 0.72, { r: 0.08, puff: 0.12, side: 0.06, seed: 13 }, 0.41, 0.46, 0.15);
+    }
+  } else if (pk === 'hazel') {
+    add(1.20, 0.24, 1.72, { r: 0.05, puff: 0.03, side: 0.01, seed: 21 }, 0, 0.12, 0);                    // plinth
+    add(0.86, 0.24, 1.40, { r: 0.08, puff: 0.12, side: 0.02, seed: 22 }, 0, 0.36, 0.16);                  // chaise seat
+    for (const sx of [-1, 1]) {
+      add(0.17, 0.46, 0.86, { r: 0.06, puff: 0.05, side: 0.02, seed: 23 + sx }, sx * 0.515, 0.47, -0.43);  // arms
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.03, 24), darkMat);
+      cup.position.set(sx * 0.515, 0.705, -0.12); g.add(cup);                                             // cup holders
+    }
+    add(1.20, 0.46, 0.30, { r: 0.07, puff: 0.05, side: 0.02, seed: 26 }, 0, 0.47, -0.71);                 // back frame
+    if (ck === 'full') {
+      add(0.44, 0.40, 0.16, { r: 0.05, puff: 0.10, side: 0.05, seed: 27 }, -0.2, 0.66, -0.52, -0.35);
+      add(0.44, 0.40, 0.16, { r: 0.05, puff: 0.10, side: 0.05, seed: 28 }, 0.2, 0.66, -0.50, -0.35);
+      add(0.34, 0.22, 0.12, { r: 0.05, puff: 0.12, side: 0.06, seed: 29 }, -0.05, 0.55, -0.38, -0.25);
+    }
+  } else if (pk === 'gazecaia') {
+    add(0.71, 0.30, 0.66, { r: 0.12, puff: 0.18, side: 0.06, seed: 31 }, 0, 0.15, 0.115);                 // seat roll
+    add(0.71, 0.56, 0.30, { r: 0.13, puff: 0.08, side: 0.07, seed: 32 }, 0, 0.30, -0.29, -0.22);          // back
+    add(0.71, 0.17, 0.22, { r: 0.08, puff: 0.15, side: 0.05, seed: 33 }, 0, 0.56, -0.33, -0.35);          // folded top
+  }
+  g.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(g, true), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  const sx = c.w / size.x, sy = c.h / size.y, sz = c.l / size.z;
+  g.scale.set(sx, sy, sz); g.position.set(-ctr.x * sx, -box.min.y * sy, -ctr.z * sz);
+  const outer = new THREE.Group(); outer.add(g); return outer;
+}
+// exposed for the model export script (builds the .glb / .usdz files for native AR)
+window.RoomFit = { THREE, PRODUCTS, PKEYS, makeItem };
+const disposeTree = o => o.traverse(m => { if (m.isMesh) m.geometry.dispose(); });
+
+function buildBag() {
+  disposeTree(bag); bag.clear();
+  const G = 0.35;
+  if (S.prod === 'all') {
+    const items = PKEYS.map(k => ({ k, c: cfgOf(k) }));
+    const total = items.reduce((a, i) => a + i.c.w, 0) + G * (items.length - 1);
+    let x = -total / 2, maxL = 0, maxH = 0;
+    dimsG.children.forEach(o => o.geometry.dispose()); dimsG.clear();
+    items.forEach((it, i) => {
+      const m = makeItem(it.k, S.cfgs[it.k]); m.position.x = x + it.c.w / 2; bag.add(m);
+      dimPts[i].set(m.position.x, it.c.h + 0.12, 0);
+      dimTxt[i] = `${PRODUCTS[it.k].short} ${fmt(it.c.w)}×${fmt(it.c.l)}×${fmt(it.c.h)}`;
+      x += it.c.w + G; maxL = Math.max(maxL, it.c.l); maxH = Math.max(maxH, it.c.h);
+    });
+    layout = { w: total, l: maxL, h: maxH };
+    $('#dimText').textContent = items.map(i => `${PRODUCTS[i.k].short}: ${fmt(i.c.w)}×${fmt(i.c.l)}×${fmt(i.c.h)} cm`).join(' · ') + ' (W×L×H, true scale)';
+  } else {
+    const c = cfgOf(S.prod); bag.add(makeItem(S.prod, S.cfgs[S.prod])); buildDims(c);
+    layout = { w: c.w, l: c.l, h: c.h };
+    $('#dimText').textContent = `${PRODUCTS[S.prod].name} · ${c.name}: ${fmt(c.w)} W × ${fmt(c.l)} L × ${fmt(c.h)} H cm (true 1:1 model)`;
+  }
+  buildGhost(layout);
+  const e = Math.max(layout.w, layout.l) / 2 + 0.6, sc = sun.shadow.camera;
+  sc.left = sc.bottom = -e; sc.right = sc.top = e; sc.far = 10; sc.updateProjectionMatrix();
+  shadowPlane.scale.setScalar(Math.max(1, e / 2.2));
+}
+
+/* ---- dimension lines ---- */
+const dimMat = new THREE.LineBasicMaterial({ color: 0xffd166, depthTest: false, transparent: true });
+const dimPts = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const dimTxt = ['', '', ''];
+function buildDims(c) {
+  dimsG.children.forEach(o => o.geometry.dispose()); dimsG.clear();
+  const W = c.w / 2, L = c.l / 2, o = 0.09, t = 0.035, y = 0.01, P = [];
+  const seg = (a, b, cc, d, e, f) => P.push(a, b, cc, d, e, f);
+  seg(-W, y, L + o, W, y, L + o); seg(-W, y, L + o - t, -W, y, L + o + t); seg(W, y, L + o - t, W, y, L + o + t);
+  seg(W + o, y, -L, W + o, y, L); seg(W + o - t, y, -L, W + o + t, y, -L); seg(W + o - t, y, L, W + o + t, y, L);
+  seg(-W - o, 0, L, -W - o, c.h, L); seg(-W - o - t, 0, L, -W - o + t, 0, L); seg(-W - o - t, c.h, L, -W - o + t, c.h, L);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  const ls = new THREE.LineSegments(g, dimMat); ls.renderOrder = 10; dimsG.add(ls);
+  dimPts[0].set(0, y, L + o + 0.06); dimPts[1].set(W + o + 0.08, y, 0); dimPts[2].set(-W - o - 0.1, c.h / 2, L);
+  dimTxt[0] = `W ${fmt(c.w)} cm`; dimTxt[1] = `L ${fmt(c.l)} cm`; dimTxt[2] = `H ${fmt(c.h)} cm`;
+}
+const labelEls = $$('#labels .dl'), labelState = [{}, {}, {}];
+const _v = new THREE.Vector3();
+function updateLabels(cam) {
+  const show = S.dims && anchor.visible && cam;
+  const w = hud.clientWidth, h = hud.clientHeight;
+  for (let i = 0; i < 3; i++) {
+    const el = labelEls[i], st = labelState[i];
+    if (!show) { el.style.display = 'none'; st.vis = false; continue; }
+    _v.copy(dimPts[i]).applyMatrix4(anchor.matrixWorld).project(cam);
+    if (_v.z > 1 || _v.z < -1) { el.style.display = 'none'; st.vis = false; continue; }
+    const x = (_v.x + 1) / 2 * w, y = (1 - _v.y) / 2 * h;
+    el.style.display = 'block'; el.textContent = dimTxt[i];
+    el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+    Object.assign(st, { vis: true, x, y, text: dimTxt[i] });
+  }
+}
+
+/* ---- AR reticle + footprint ghost ---- */
+const reticle = new THREE.Group(); reticle.visible = false; scene.add(reticle);
+reticle.add(new THREE.Mesh(new THREE.RingGeometry(0.09, 0.12, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })));
+const ghost = new THREE.Group(); reticle.add(ghost);
+function buildGhost(c) {
+  ghost.children.forEach(o => o.geometry.dispose()); ghost.clear();
+  const W = c.w / 2, L = c.l / 2, g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-W, 0.005, -L, W, 0.005, -L, W, 0.005, L, -W, 0.005, L], 3));
+  ghost.add(new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: 0x7cc4ff })));
+}
+
+/* ======================== product / config switching ======================== */
+function chipHTML(attr, key, title, sub, on) { return `<button class="chip${on ? ' on' : ''}" ${attr}="${key}">${title}<small>${sub}</small></button>`; }
+function renderChips() {
+  const rp = realProd();
+  const prodView = PKEYS.map(k => chipHTML('data-prod', k, PRODUCTS[k].short, PRODUCTS[k].tag, S.prod === k)).join('') + chipHTML('data-prod', 'all', 'All 3', 'side by side', S.prod === 'all');
+  const cfgList = k => Object.entries(PRODUCTS[k].configs).map(([ck, c]) => chipHTML('data-cfg', ck, c.name, `${fmt(c.w)}×${fmt(c.l)}×${fmt(c.h)}`, S.cfgs[k] === ck)).join('');
+  $$('.prodChips').forEach(el => el.innerHTML = prodView);
+  $$('.cfgChips').forEach(el => el.innerHTML = S.prod !== 'all' && Object.keys(PRODUCTS[S.prod].configs).length > 1 ? cfgList(S.prod) : '');
+  $$('.pProdChips').forEach(el => el.innerHTML = PKEYS.map(k => chipHTML('data-prod', k, PRODUCTS[k].short, PRODUCTS[k].tag, rp === k)).join(''));
+  $$('.pCfgChips').forEach(el => el.innerHTML = Object.keys(PRODUCTS[rp].configs).length > 1 ? cfgList(rp) : '');
+}
+function afterChange(refit) {
+  saveView(); buildBag(); renderChips();
+  if (refit && S.mode === 'preview') resetView();
+  updateNativeNote();
+  if (S.tab === 'plan') drawPlan();
+  updateReadout();
+}
+function setProd(pk, fromPlan) {
+  if (pk !== 'all') S.lastProd = pk;
+  if (!(fromPlan && S.prod === 'all')) S.prod = pk;
+  afterChange(true);
+}
+function setCfg(ck) { S.cfgs[realProd()] = ck; afterChange(false); }
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-prod]'); if (p) return setProd(p.dataset.prod, !!p.closest('#ppanel'));
+  const c = e.target.closest('[data-cfg]'); if (c) setCfg(c.dataset.cfg);
+});
+$$('.xr-noselect').forEach(el => el.addEventListener('beforexrselect', e => e.preventDefault()));
+
+/* ======================== modes ======================== */
+const hint = $('#hint');
+const HINTS = {
+  preview: 'Drag to orbit · pinch to zoom',
+  camera: 'Match the grid to your floor (Height / Tilt / FOV), then drag to move · two fingers to rotate & scale',
+  photo: 'Match the grid to the floor in your photo, then drag to move · two fingers to rotate & scale',
+};
+let stream = null, objScale = 1;
+function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } vid.srcObject = null; }
+async function startCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) { toast('Camera not available here (needs HTTPS). Try Photo mode.'); setMode('preview'); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    if (S.mode !== 'camera') { stopCamera(); return; }
+    vid.srcObject = stream; await vid.play().catch(() => {});
+  } catch (err) { toast('Camera blocked or unavailable — try Photo mode.'); setMode('preview'); }
+}
+function setMode(m) {
+  const prev = S.mode;
+  if (prev === 'camera' && m !== 'camera') stopCamera();
+  if (m !== 'camera' && m !== 'photo' && S.gyro) setGyro(false);
+  S.mode = m;
+  $$('.modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  const ov = m === 'camera' || m === 'photo';
+  $$('.ctrls section').forEach(s => s.classList.toggle('show', s.dataset.for === m || (ov && s.dataset.for === 'overlay')));
+  $$('.photoOnly').forEach(b => b.style.display = m === 'photo' ? '' : 'none');
+  vid.hidden = m !== 'camera'; photo.hidden = m !== 'photo';
+  const pv = m === 'preview' || m === 'ar';
+  scene.background = pv ? BG : null;
+  floor.visible = pv;
+  gridPrev.visible = pv && S.grid;
+  gridOv.visible = ov && S.grid;
+  controls.enabled = pv;
+  anchor.visible = true;
+  if (pv) { anchor.position.set(0, 0, 0); anchor.rotation.set(0, 0, 0); anchor.scale.setScalar(1); }
+  if (ov && !(prev === 'camera' || prev === 'photo')) resetObj();
+  hint.textContent = HINTS[m] || '';
+  $('#ovNote').textContent = m === 'camera'
+    ? 'Tip: hold the phone at chest height, enter your real lens height, then tilt until grid squares (50 cm) look right. Gyro keeps the bean bag pinned while you look around.'
+    : 'Tip: set Height to roughly where the photo was taken from (≈1.4 m standing), then adjust Tilt until the grid lines run along the floor & walls.';
+  if (m === 'camera') startCamera();
+  if (m === 'photo' && !photo.getAttribute('src')) $('#file').click();
+  syncBtns();
+}
+function resetObj() { anchor.position.set(0, 0, -2.6); anchor.rotation.set(0, 0.35, 0); objScale = 1; anchor.scale.setScalar(1); }
+/* ---- native AR: Google Scene Viewer (Android) / AR Quick Look (iPhone) ---- */
+const UA = navigator.userAgent;
+const IS_ANDROID = /Android/i.test(UA);
+const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const modelName = () => S.prod === 'all' ? 'all' : `${S.prod}-${S.cfgs[S.prod]}`;
+const modelTitle = () => S.prod === 'all' ? 'Hobestluk + Hazel + Gazecaia' : `${PRODUCTS[S.prod].name} – ${cfgOf(S.prod).name}`;
+function launchNativeAR() {
+  const name = modelName();
+  if (IS_ANDROID) {
+    const file = new URL(`models/${name}.glb`, location.href).href, back = location.href.split('#')[0];
+    location.href = `intent://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(file)}&mode=ar_preferred&resizable=false&enable_vertical_placement=false&title=${encodeURIComponent(modelTitle())}` +
+      `#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(back)};end;`;
+  } else if (IS_IOS) {
+    const a = document.createElement('a'); a.rel = 'ar'; a.href = `models/${name}.usdz#allowsContentScaling=0`;
+    a.appendChild(document.createElement('img')); document.body.appendChild(a); a.click(); a.remove();
+  } else toast('Open this page on your phone for life-size AR');
+}
+function updateNativeNote() {
+  $('#nativeNote').textContent = (IS_ANDROID ? 'Opens Google’s AR viewer (uses ARCore, no WebXR needed). '
+    : IS_IOS ? 'Opens Apple AR Quick Look. ' : 'On a phone this opens the built-in AR viewer. ')
+    + `Showing: ${modelTitle()}. Scale is locked to real size.` + (S.prod === 'all' ? ' (All 3 uses Lounger / With cushions / Fireside setups.)' : '');
+}
+$$('.modes button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.mode !== 'ar') return setMode(b.dataset.mode);
+  setMode('ar'); updateNativeNote();
+  if (IS_ANDROID || IS_IOS) launchNativeAR();
+}));
+
+$('#file').addEventListener('change', e => {
+  const f = e.target.files?.[0]; if (!f) { if (!photo.getAttribute('src')) setMode('preview'); return; }
+  const old = photo.getAttribute('src'); if (old) URL.revokeObjectURL(old);
+  photo.src = URL.createObjectURL(f); e.target.value = '';
+  if (S.mode !== 'photo') setMode('photo');
+});
+
+// sliders
+const sliders = [['camH', v => v.toFixed(2) + ' m'], ['tilt', v => v.toFixed(0) + '°'], ['fov', v => v.toFixed(0) + '°']];
+sliders.forEach(([id, f]) => {
+  const el = $('#' + id); el.value = S[id]; $('#' + id + 'v').textContent = f(+S[id]);
+  el.addEventListener('input', () => { S[id] = +el.value; $('#' + id + 'v').textContent = f(S[id]); saveView(); });
+});
+
+// buttons
+function syncBtns() {
+  $$('[data-act=dims]').forEach(b => b.classList.toggle('on', S.dims));
+  $$('[data-act=grid]').forEach(b => b.classList.toggle('on', S.grid));
+  $('#gyroBtn').classList.toggle('on', S.gyro);
+  $('#arDims').classList.toggle('on', S.dims);
+  $('#tilt').disabled = S.gyro;
+  dimsG.visible = S.dims;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'dims') { S.dims = !S.dims; saveView(); }
+  if (a === 'grid') { S.grid = !S.grid; saveView(); gridOv.visible = S.grid && S.mode !== 'preview'; gridPrev.visible = S.grid && S.mode === 'preview'; }
+  if (a === 'resetView') resetView();
+  if (a === 'resetObj') resetObj();
+  if (a === 'pickPhoto') $('#file').click();
+  if (a === 'snap') snapshot();
+  if (a === 'gyro') setGyro(!S.gyro);
+  if (a === 'nativeAR') launchNativeAR();
+  if (a === 'webxr') startAR();
+  syncBtns();
+});
+$('#toggleCtrls').addEventListener('click', () => {
+  const s = $('#sheet'); s.classList.toggle('collapsed');
+  $('#toggleCtrls').textContent = s.classList.contains('collapsed') ? '▴ show controls' : '▾ hide controls';
+});
+
+/* ---- gyro (3-DoF pseudo-AR for camera / photo fallback) ---- */
+const gyroQ = new THREE.Quaternion(), _eu = new THREE.Euler(), _q0 = new THREE.Quaternion();
+const _q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)), _zee = new THREE.Vector3(0, 0, 1);
+let alpha0 = null, gyroHas = false;
+function onOrient(e) {
+  if (e.beta == null) return;
+  if (alpha0 === null) alpha0 = e.alpha || 0;
+  const orient = (screen.orientation?.angle ?? window.orientation ?? 0) * D2R;
+  _eu.set(e.beta * D2R, ((e.alpha || 0) - alpha0) * D2R, -(e.gamma || 0) * D2R, 'YXZ');
+  gyroQ.setFromEuler(_eu); gyroQ.multiply(_q1); gyroQ.multiply(_q0.setFromAxisAngle(_zee, -orient));
+  gyroHas = true;
+}
+async function setGyro(on) {
+  if (on) {
+    try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') throw 0; } }
+    catch { toast('Motion sensor permission denied'); return; }
+    if (!('DeviceOrientationEvent' in window)) { toast('No motion sensors on this device'); return; }
+    alpha0 = null; gyroHas = false; window.addEventListener('deviceorientation', onOrient);
+    S.gyro = true; toast('Gyro on — point the phone where you want, the bean bag stays put');
+  } else {
+    window.removeEventListener('deviceorientation', onOrient); S.gyro = false;
+  }
+  syncBtns();
+}
+function updateOvCam() {
+  ovCam.fov = S.fov; ovCam.updateProjectionMatrix();
+  ovCam.position.set(0, S.camH, 0);
+  if (S.gyro && gyroHas) ovCam.quaternion.slerp(gyroQ, 0.35);
+  else if (!S.gyro) ovCam.rotation.set(-S.tilt * D2R, 0, 0, 'YXZ');
+}
+
+/* ---- touch: drag / rotate / scale on the floor ---- */
+const ray = new THREE.Raycaster(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _hit = new THREE.Vector3();
+function floorHit(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera({ x: (cx - r.left) / r.width * 2 - 1, y: -(cy - r.top) / r.height * 2 + 1 }, ovCam);
+  return ray.ray.intersectPlane(floorPlane, _hit) ? _hit.clone() : null;
+}
+const ptrs = new Map(); let drag = null, gest = null;
+const isOv = () => S.mode === 'camera' || S.mode === 'photo';
+function startGesture() {
+  const [a, b] = [...ptrs.values()];
+  gest = { ang: Math.atan2(b.y - a.y, b.x - a.x), dist: Math.hypot(b.x - a.x, b.y - a.y) || 1, rot: anchor.rotation.y, sc: objScale };
+}
+function startDrag(p) { const h = floorHit(p.x, p.y); drag = h ? { off: anchor.position.clone().sub(h) } : null; }
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => {
+  if (!isOv()) return; cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  updateOvCam(); ovCam.updateMatrixWorld();
+  if (ptrs.size === 1) startDrag(ptrs.get(e.pointerId)); else if (ptrs.size === 2) { drag = null; startGesture(); }
+});
+cv.addEventListener('pointermove', e => {
+  if (!isOv() || !ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1 && drag) { const h = floorHit(e.clientX, e.clientY); if (h) { const p = h.add(drag.off); if (p.length() < 15) anchor.position.set(p.x, 0, p.z); } }
+  else if (ptrs.size >= 2 && gest) {
+    const [a, b] = [...ptrs.values()];
+    anchor.rotation.y = gest.rot - (Math.atan2(b.y - a.y, b.x - a.x) - gest.ang);
+    objScale = clamp(gest.sc * Math.hypot(b.x - a.x, b.y - a.y) / gest.dist, 0.2, 4); anchor.scale.setScalar(objScale);
+  }
+});
+const endPtr = e => {
+  if (!ptrs.delete(e.pointerId)) return;
+  gest = null; drag = null;
+  if (ptrs.size === 1) startDrag([...ptrs.values()][0]); else if (ptrs.size === 2) startGesture();
+};
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('wheel', e => { if (!isOv()) return; e.preventDefault(); objScale = clamp(objScale * (e.deltaY < 0 ? 1.05 : 0.95), 0.2, 4); anchor.scale.setScalar(objScale); }, { passive: false });
+
+/* ---- snapshot ---- */
+function snapshot() {
+  const W = cv.width, H = cv.height, out = document.createElement('canvas'); out.width = W; out.height = H;
+  const g = out.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  if (isOv()) {
+    const el = S.mode === 'camera' ? vid : photo, nw = el.videoWidth || el.naturalWidth, nh = el.videoHeight || el.naturalHeight;
+    if (nw && nh) { const f = S.mode === 'camera' ? Math.max(W / nw, H / nh) : Math.min(W / nw, H / nh); g.drawImage(el, (W - nw * f) / 2, (H - nh * f) / 2, nw * f, nh * f); }
+    updateOvCam(); renderer.render(scene, ovCam);
+  } else { renderer.render(scene, prevCam); }
+  g.drawImage(cv, 0, 0);
+  const k = W / hud.clientWidth;
+  g.font = `700 ${12 * k}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  labelState.forEach(st => { if (!st.vis) return; const tw = g.measureText(st.text).width + 14 * k; g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(st.x * k - tw / 2, st.y * k - 10 * k, tw, 20 * k); g.fillStyle = '#ffd166'; g.fillText(st.text, st.x * k, st.y * k); });
+  g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `600 ${11 * k}px system-ui,sans-serif`;
+  g.fillText(S.prod === 'all' ? 'Room-Fit · Hobestluk · Hazel · Gazecaia' : `${PRODUCTS[S.prod].name} · ${cfgOf(S.prod).name} ${fmt(layout.w)}×${fmt(layout.l)}×${fmt(layout.h)} cm`, 10 * k, H - 14 * k);
+  out.toBlob(b => {
+    if (!b) { toast('Could not save image'); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'room-fit.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Image saved');
+  }, 'image/png');
+}
+
+/* ======================== WebXR immersive-ar ======================== */
+let arSupported = false, hitSource = null, arPlaced = false, arLocked = false;
+(async () => {
+  try { arSupported = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')); } catch { arSupported = false; }
+  $('#btnAR').classList.toggle('na', !arSupported);
+  $('#arNote').textContent = arSupported
+    ? 'In-browser AR (WebXR) is available too: point at the floor and tap to place, at true 1:1 scale.'
+    : 'In-browser AR (WebXR) isn’t available in this browser — the life-size AR button above works without it.';
+})();
+// Phones differ in which WebXR features they accept, so try progressively simpler
+// session setups instead of failing on the first "configuration is not supported".
+const AR_SETUPS = [
+  { label: 'full',        opts: () => ({ requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'local-floor'], domOverlay: { root: hud } }) },
+  { label: 'no-overlay',  opts: () => ({ requiredFeatures: ['hit-test'], optionalFeatures: ['local-floor'] }) },
+  { label: 'opt-hit',     opts: () => ({ optionalFeatures: ['hit-test', 'local-floor', 'dom-overlay'], domOverlay: { root: hud } }) },
+  { label: 'opt-hit-nod', opts: () => ({ optionalFeatures: ['hit-test', 'local-floor'] }) },
+  { label: 'bare',        opts: () => ({}) },
+];
+let arFloorMode = 'hit', arRefType = 'local';
+async function startAR() {
+  if (!arSupported) { toast('In-browser AR isn’t supported here — use “Open life-size AR”'); return; }
+  let session = null, lastErr = null;
+  for (const st of AR_SETUPS) {
+    try { session = await navigator.xr.requestSession('immersive-ar', st.opts()); break; }
+    catch (err) { lastErr = err; if (err?.name !== 'NotSupportedError') break; }
+  }
+  if (!session) {
+    toast(`In-browser AR couldn't start (${lastErr?.name || 'error'}). Use “Open life-size AR” instead.`, 5000); return;
+  }
+  try {
+    if (S.mode === 'camera') stopCamera();
+    if (S.gyro) setGyro(false);
+    arRefType = 'local';
+    try { await session.requestReferenceSpace('local-floor'); arRefType = 'local-floor'; } catch {}
+    renderer.xr.setReferenceSpaceType(arRefType);
+    await renderer.xr.setSession(session);
+    S.mode = 'ar'; arPlaced = false; arLocked = false; hitSource = null;
+    scene.background = null; floor.visible = gridPrev.visible = gridOv.visible = false; controls.enabled = false;
+    vid.hidden = photo.hidden = true;
+    anchor.visible = false; anchor.scale.setScalar(1); anchor.rotation.set(0, 0, 0);
+    $('#arui').hidden = false; $('#arLock').classList.remove('on'); hint.textContent = '';
+    session.addEventListener('end', onAREnd);
+    try {
+      const viewer = await session.requestReferenceSpace('viewer');
+      hitSource = await session.requestHitTestSource({ space: viewer });
+    } catch { hitSource = null; }
+    arFloorMode = hitSource ? 'hit' : 'estimate';
+    $('#arStatus').textContent = hitSource ? 'Move your phone slowly to find the floor…'
+      : 'No floor detection here · aim at the floor ~2 m away and tap to place';
+    if (!session.domOverlayState) toast(hitSource ? 'Tap the screen to place · use Back to exit AR' : 'Estimated floor · tap to place · use Back to exit', 5000);
+  } catch (err) { toast('Could not start AR: ' + (err?.message || err)); session.end?.().catch(() => {}); }
+}
+function onAREnd() {
+  hitSource = null; reticle.visible = false; $('#arui').hidden = true;
+  S.mode = 'ar-ended'; setMode('preview'); onResize();
+}
+const xrCtl = renderer.xr.getController(0); scene.add(xrCtl);
+const _cp = new THREE.Vector3();
+xrCtl.addEventListener('select', () => {
+  if (S.mode !== 'ar' || !reticle.visible || (arPlaced && arLocked)) return;
+  anchor.position.copy(reticle.position);
+  if (!arPlaced) { _cp.setFromMatrixPosition(renderer.xr.getCamera().matrixWorld); anchor.rotation.y = Math.atan2(_cp.x - anchor.position.x, _cp.z - anchor.position.z); }
+  arPlaced = true; anchor.visible = true;
+  $('#arStatus').textContent = 'Placed at 1:1 · tap elsewhere to move · Lock to keep';
+});
+$('#arRotL').addEventListener('click', () => anchor.rotation.y += 15 * D2R);
+$('#arRotR').addEventListener('click', () => anchor.rotation.y -= 15 * D2R);
+$('#arLock').addEventListener('click', e => { arLocked = !arLocked; e.currentTarget.classList.toggle('on', arLocked); $('#arStatus').textContent = arLocked ? 'Locked · walk around it' : 'Unlocked · tap to move'; });
+$('#arDims').addEventListener('click', () => { S.dims = !S.dims; saveView(); syncBtns(); });
+$('#arExit').addEventListener('click', () => renderer.xr.getSession()?.end());
+
+/* ======================== loop & resize ======================== */
+function onResize() {
+  if (renderer.xr.isPresenting) return;
+  const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
+  renderer.setSize(r.width, r.height);
+  prevCam.aspect = ovCam.aspect = r.width / r.height; prevCam.updateProjectionMatrix(); ovCam.updateProjectionMatrix();
+}
+new ResizeObserver(() => { onResize(); }).observe(stage); onResize();
+
+renderer.setAnimationLoop((t, frame) => {
+  if (S.mode === 'ar' && renderer.xr.isPresenting) {
+    if (frame && !hitSource && arFloorMode === 'estimate') {
+      // no hit-test: aim a ray from the phone at an estimated floor plane (y=0 with local-floor, else ~1.4 m below the start pose)
+      const cam = renderer.xr.getCamera(); _cp.setFromMatrixPosition(cam.matrixWorld);
+      const fy = arRefType === 'local-floor' ? 0 : -S.camH, dir = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
+      if (dir.y < -0.05) {
+        const t = clamp((fy - _cp.y) / dir.y, 0.4, 6);
+        reticle.position.set(_cp.x + dir.x * t, fy, _cp.z + dir.z * t); reticle.visible = !(arPlaced && arLocked);
+        ghost.rotation.y = arPlaced ? anchor.rotation.y : Math.atan2(_cp.x - reticle.position.x, _cp.z - reticle.position.z);
+      } else reticle.visible = false;
+    }
+    if (frame && hitSource) {
+      const hits = frame.getHitTestResults(hitSource);
+      if (hits.length) {
+        const p = hits[0].getPose(renderer.xr.getReferenceSpace()).transform.position;
+        reticle.position.set(p.x, p.y, p.z); reticle.visible = !(arPlaced && arLocked);
+        if (!arPlaced && reticle.visible) $('#arStatus').textContent = 'Floor found · tap to place (1:1 scale)';
+        _cp.setFromMatrixPosition(renderer.xr.getCamera().matrixWorld);
+        ghost.rotation.y = arPlaced ? anchor.rotation.y : Math.atan2(_cp.x - p.x, _cp.z - p.z);
+      } else reticle.visible = false;
+    }
+    renderer.render(scene, prevCam);
+    const xc = renderer.xr.getCamera(); updateLabels(xc.cameras?.[0] || xc);
+    return;
+  }
+  if (S.tab !== 'view') return;
+  if (S.mode === 'preview' || S.mode === 'ar') { controls.update(); renderer.render(scene, prevCam); updateLabels(prevCam); }
+  else { updateOvCam(); renderer.render(scene, ovCam); updateLabels(ovCam); }
+});
+
+/* ======================== 2D ROOM PLANNER ======================== */
+const PRESETS = {
+  door: { name: 'Door swing', w: 82, l: 82, kind: 'door' }, bed: { name: 'Bed', w: 153, l: 203, kind: 'bed' },
+  sofa: { name: 'Sofa', w: 200, l: 90, kind: 'sofa' }, desk: { name: 'Desk', w: 120, l: 60, kind: 'desk' },
+  wardrobe: { name: 'Wardrobe', w: 100, l: 60, kind: 'wardrobe' }, tv: { name: 'TV unit', w: 180, l: 40, kind: 'tv' },
+  custom: { name: 'Block', w: 60, l: 60, kind: 'custom' },
+};
+const KCOL = { door: '#3b4a5e', bed: '#4b3f5c', sofa: '#3f5548', desk: '#5a4a36', wardrobe: '#4f4636', tv: '#2f4b57', custom: '#4a4f58' };
+let plan = store.get('plan', null);
+if (!plan || !plan.room) plan = {
+  room: { w: 360, l: 420 }, bag: { x: 110, y: 160, rot: 0 }, sel: 'bag', nid: 3,
+  obs: [{ id: 1, kind: 'door', name: 'Door swing', w: 82, l: 82, x: 360 - 41 - 10, y: 420 - 41, rot: 0 }, { id: 2, kind: 'wardrobe', name: 'Wardrobe', w: 100, l: 60, x: 300, y: 40, rot: 0 }]
+};
+const savePlan = () => store.set('plan', plan);
+const pc = $('#pcanvas'), px = pc.getContext('2d'), PV = { s: 1, ox: 0, oy: 0, cw: 0, ch: 0, dpr: 1 };
+
+const bagItem = () => { const pk = realProd(), c = cfgOf(pk); return { id: 'bag', pk, ck: S.cfgs[pk], name: PRODUCTS[pk].short, x: plan.bag.x, y: plan.bag.y, rot: plan.bag.rot, w: fmt(c.w), l: fmt(c.l) }; };
+const getItem = id => id === 'bag' ? bagItem() : plan.obs.find(o => o.id === id);
+const target = id => id === 'bag' ? plan.bag : plan.obs.find(o => o.id === id);
+function corners(it) {
+  const a = it.rot * D2R, c = Math.cos(a), s = Math.sin(a), hw = it.w / 2, hl = it.l / 2;
+  return [[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]].map(([u, v]) => ({ x: it.x + u * c - v * s, y: it.y + u * s + v * c }));
+}
+function inside(it, p) {
+  const a = it.rot * D2R, c = Math.cos(a), s = Math.sin(a), dx = p.x - it.x, dy = p.y - it.y;
+  return Math.abs(dx * c + dy * s) <= it.w / 2 && Math.abs(-dx * s + dy * c) <= it.l / 2;
+}
+const proj = (P, ax) => { let mn = Infinity, mx = -Infinity; for (const p of P) { const d = p.x * ax.x + p.y * ax.y; mn = Math.min(mn, d); mx = Math.max(mx, d); } return [mn, mx]; };
+function overlap(A, B) {
+  for (const P of [A, B]) for (let i = 0; i < 2; i++) {
+    const ax = { x: -(P[i + 1].y - P[i].y), y: P[i + 1].x - P[i].x }, l = Math.hypot(ax.x, ax.y); ax.x /= l; ax.y /= l;
+    const [a0, a1] = proj(A, ax), [b0, b1] = proj(B, ax);
+    if (a1 <= b0 + 0.5 || b1 <= a0 + 0.5) return false;
+  }
+  return true;
+}
+function segDist(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+function rectDist(A, B) {
+  if (overlap(A, B)) return 0;
+  let m = Infinity;
+  for (const [P, Q] of [[A, B], [B, A]]) for (const p of P) for (let i = 0; i < 4; i++) m = Math.min(m, segDist(p, Q[i], Q[(i + 1) % 4]));
+  return m;
+}
+function bounds(C) { return { x0: Math.min(...C.map(p => p.x)), x1: Math.max(...C.map(p => p.x)), y0: Math.min(...C.map(p => p.y)), y1: Math.max(...C.map(p => p.y)) }; }
+const clsOf = v => v < -0.5 ? 'bad' : v < 60 ? 'warn' : 'ok';
+const colOf = v => v < -0.5 ? '#ff5d5d' : v < 60 ? '#ffb84d' : '#5ee08a';
+
+function analyse() {
+  const it = bagItem(), C = corners(it), B = bounds(C), R = plan.room;
+  const clr = { left: B.x0, right: R.w - B.x1, top: B.y0, bottom: R.l - B.y1 };
+  let near = null; const hits = [];
+  for (const o of plan.obs) {
+    const OC = corners(o), ov = overlap(C, OC), d = ov ? 0 : rectDist(C, OC);
+    if (ov) hits.push(o.name);
+    if (!near || d < near.d) near = { o, d, ov };
+  }
+  const out = Math.min(clr.left, clr.right, clr.top, clr.bottom) < -0.5;
+  return { it, C, B, clr, near, hits, out, fits: !out && !hits.length };
+}
+
+function layoutPlan() {
+  const r = $('#pwrap').getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  if (r.width !== PV.cw || r.height !== PV.ch || dpr !== PV.dpr) {
+    pc.width = Math.round(r.width * dpr); pc.height = Math.round(r.height * dpr);
+    pc.style.width = r.width + 'px'; pc.style.height = r.height + 'px';
+    Object.assign(PV, { cw: r.width, ch: r.height, dpr });
+  }
+  const m = 38, W = plan.room.w, L = plan.room.l;
+  PV.s = Math.max(0.05, Math.min((r.width - 2 * m) / W, (r.height - 2 * m - 20) / L));
+  PV.ox = (r.width - W * PV.s) / 2; PV.oy = (r.height - L * PV.s) / 2 + 10;
+}
+const X = x => PV.ox + x * PV.s, Y = y => PV.oy + y * PV.s;
+function pill(t, x, y, col, bg = 'rgba(0,0,0,.72)') {
+  px.font = '700 11px system-ui,sans-serif'; const w = px.measureText(t).width + 10;
+  px.fillStyle = bg; px.beginPath(); px.roundRect ? px.roundRect(x - w / 2, y - 9, w, 18, 6) : px.rect(x - w / 2, y - 9, w, 18); px.fill();
+  px.fillStyle = col; px.textAlign = 'center'; px.textBaseline = 'middle'; px.fillText(t, x, y);
+}
+function drawPlan() {
+  layoutPlan();
+  const { dpr, s } = PV, R = plan.room, A = analyse();
+  px.setTransform(dpr, 0, 0, dpr, 0, 0); px.clearRect(0, 0, PV.cw, PV.ch);
+  // room
+  px.fillStyle = '#1b1f26'; px.fillRect(X(0), Y(0), R.w * s, R.l * s);
+  px.strokeStyle = 'rgba(255,255,255,.05)'; px.lineWidth = 1; px.beginPath();
+  for (let x = 50; x < R.w; x += 50) { px.moveTo(X(x), Y(0)); px.lineTo(X(x), Y(R.l)); }
+  for (let y = 50; y < R.l; y += 50) { px.moveTo(X(0), Y(y)); px.lineTo(X(R.w), Y(y)); }
+  px.stroke();
+  px.strokeStyle = '#cfd3da'; px.lineWidth = 4; px.strokeRect(X(0), Y(0), R.w * s, R.l * s);
+  pill(`${R.w} cm`, X(R.w / 2), Y(0) - 17, '#cfd3da', 'transparent');
+  px.save(); px.translate(X(0) - 17, Y(R.l / 2)); px.rotate(-Math.PI / 2); pill(`${R.l} cm`, 0, 0, '#cfd3da', 'transparent'); px.restore();
+  // obstacles
+  for (const o of plan.obs) {
+    px.save(); px.translate(X(o.x), Y(o.y)); px.rotate(o.rot * D2R);
+    const w = o.w * s, l = o.l * s, ov = A.hits.includes(o.name);
+    px.fillStyle = KCOL[o.kind] || KCOL.custom; px.globalAlpha = o.kind === 'door' ? 0.55 : 0.9; px.fillRect(-w / 2, -l / 2, w, l); px.globalAlpha = 1;
+    if (o.kind === 'door') { px.strokeStyle = '#9fb3cc'; px.lineWidth = 1.5; px.beginPath(); px.moveTo(-w / 2, l / 2); px.lineTo(-w / 2, -l / 2); px.moveTo(w / 2, l / 2); px.arc(-w / 2, l / 2, w, 0, -Math.PI / 2, true); px.stroke(); }
+    px.strokeStyle = ov ? '#ff5d5d' : plan.sel === o.id ? '#7cc4ff' : 'rgba(255,255,255,.35)'; px.lineWidth = plan.sel === o.id || ov ? 2.5 : 1;
+    if (plan.sel === o.id) px.setLineDash([6, 4]); px.strokeRect(-w / 2, -l / 2, w, l); px.setLineDash([]);
+    px.restore();
+    px.font = '600 11px system-ui,sans-serif'; px.fillStyle = '#e8eaed'; px.textAlign = 'center'; px.textBaseline = 'middle';
+    px.fillText(o.name, X(o.x), Y(o.y) - 6); px.fillStyle = '#9aa3ad'; px.fillText(`${o.w}×${o.l}`, X(o.x), Y(o.y) + 7);
+  }
+  // bean bag (striped)
+  const it = A.it;
+  px.save(); px.translate(X(it.x), Y(it.y)); px.rotate(it.rot * D2R);
+  const w = it.w * s, l = it.l * s;
+  const outline = () => { px.beginPath(); px.roundRect ? px.roundRect(-w / 2, -l / 2, w, l, Math.min(w, l) * 0.12) : px.rect(-w / 2, -l / 2, w, l); };
+  outline(); px.save(); px.clip();
+  if (it.pk === 'hobestluk') {
+    for (let u = 0, i = 0; u < it.w; u += 10, i++) { px.fillStyle = i % 2 ? '#6a6e74' : '#9a9da2'; px.fillRect(-w / 2 + u * s, -l / 2, 10 * s + 0.5, l); }
+    px.strokeStyle = 'rgba(0,0,0,.18)'; px.lineWidth = 1; px.beginPath();
+    for (let u = 2.5; u < it.w; u += 2.5) { px.moveTo(-w / 2 + u * s, -l / 2); px.lineTo(-w / 2 + u * s, l / 2); } px.stroke();
+  } else {
+    px.fillStyle = it.pk === 'hazel' ? '#83868b' : '#2c4680'; px.fillRect(-w / 2, -l / 2, w, l);
+    px.strokeStyle = 'rgba(0,0,0,.2)'; px.lineWidth = 1; px.beginPath(); const step = it.pk === 'hazel' ? 2.5 : 10;
+    for (let v = step; v < it.l; v += step) { px.moveTo(-w / 2, -l / 2 + v * s); px.lineTo(w / 2, -l / 2 + v * s); } px.stroke();
+  }
+  const back = it.pk !== 'hobestluk' ? 30 : it.ck === 'chair' ? 34 : it.ck === 'lounger' ? 58 : 0;
+  if (back) { px.fillStyle = 'rgba(0,0,0,.25)'; px.fillRect(-w / 2, -l / 2, w, back * s); }
+  if (it.pk === 'hazel') { px.fillStyle = 'rgba(0,0,0,.2)'; px.fillRect(-w / 2, -l / 2, 17 * s, 86 * s); px.fillRect(w / 2 - 17 * s, -l / 2, 17 * s, 86 * s); }
+  px.restore();
+  outline(); px.lineWidth = plan.sel === 'bag' ? 3 : 2; px.strokeStyle = A.fits ? (plan.sel === 'bag' ? '#7cc4ff' : '#e8eaed') : '#ff5d5d'; px.stroke();
+  px.restore();
+  pill(`${it.name} ${it.w}×${it.l}`, X(it.x), Y(it.y), '#fff');
+  // clearance lines
+  const C = A.C, by = f => C.reduce((a, b) => f(b) < f(a) ? b : a);
+  const lines = [
+    [by(p => p.x), p => [0, p.y, p.x, p.y], A.clr.left],
+    [by(p => -p.x), p => [p.x, p.y, R.w, p.y], A.clr.right],
+    [by(p => p.y), p => [p.x, 0, p.x, p.y], A.clr.top],
+    [by(p => -p.y), p => [p.x, p.y, p.x, R.l], A.clr.bottom]];
+  for (const [p, f, v] of lines) {
+    const [x0, y0, x1, y1] = f(p), col = colOf(v);
+    px.strokeStyle = col; px.lineWidth = 1.5; px.setLineDash([4, 3]); px.beginPath(); px.moveTo(X(x0), Y(y0)); px.lineTo(X(x1), Y(y1)); px.stroke(); px.setLineDash([]);
+    if (Math.abs(v) > 2) pill(`${Math.round(v)}`, X((x0 + x1) / 2), Y((y0 + y1) / 2), col);
+  }
+  if (A.near && !A.near.ov && A.near.d < 400) {
+    // nearest-gap marker
+    let best = null; const OC = corners(A.near.o);
+    for (const [P, Q] of [[C, OC], [OC, C]]) for (const p of P) for (let i = 0; i < 4; i++) {
+      const a = Q[i], b = Q[(i + 1) % 4], dx = b.x - a.x, dy = b.y - a.y, t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      const q = { x: a.x + t * dx, y: a.y + t * dy }, d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (!best || d < best.d) best = { p, q, d };
+    }
+    if (best && best.d > 2) { const col = colOf(best.d); px.strokeStyle = col; px.lineWidth = 1.5; px.beginPath(); px.moveTo(X(best.p.x), Y(best.p.y)); px.lineTo(X(best.q.x), Y(best.q.y)); px.stroke(); pill(`${Math.round(best.d)}`, X((best.p.x + best.q.x) / 2), Y((best.p.y + best.q.y) / 2), col); }
+  }
+}
+function updateReadout() {
+  const A = analyse(), names = { left: 'Left', right: 'Right', top: 'Top', bottom: 'Bottom' };
+  $('#clr').innerHTML = Object.entries(A.clr).map(([k, v]) => `<div><span>${names[k]} wall</span><b class="${clsOf(v)}">${Math.round(v)}<small style="font-size:11px"> cm</small></b></div>`).join('');
+  $('#nearest').innerHTML = A.near ? (A.near.ov ? `<b class="bad">Overlaps: ${A.hits.join(', ')}</b>` : `Nearest obstacle: <b class="${clsOf(A.near.d)}">${A.near.o.name} — ${Math.round(A.near.d)} cm gap</b>`) : 'No obstacles added.';
+  const area = (A.it.w * A.it.l) / (plan.room.w * plan.room.l) * 100;
+  const st = $('#pstat');
+  st.innerHTML = A.fits ? `✓ Fits · ${A.it.w}×${A.it.l} cm · ${area.toFixed(0)}% of floor` : (A.out ? '✕ Extends past a wall' : `✕ Collides with ${A.hits.join(', ')}`);
+  st.className = A.fits ? 'ok' : 'bad';
+  $('#bagRot').value = Math.round(plan.bag.rot); $('#bagRotv').textContent = Math.round(plan.bag.rot) + '°';
+}
+function snapItem(id) {
+  const it = getItem(id), t = target(id), B = bounds(corners(it)), R = plan.room, k = 5;
+  if (Math.abs(B.x0) < k) t.x -= B.x0; else if (Math.abs(R.w - B.x1) < k) t.x += R.w - B.x1;
+  if (Math.abs(B.y0) < k) t.y -= B.y0; else if (Math.abs(R.l - B.y1) < k) t.y += R.l - B.y1;
+}
+function toCm(e) { const r = pc.getBoundingClientRect(); return { x: (e.clientX - r.left - PV.ox) / PV.s, y: (e.clientY - r.top - PV.oy) / PV.s }; }
+let pdrag = null;
+pc.addEventListener('pointerdown', e => {
+  const p = toCm(e); let hit = null;
+  if (inside(bagItem(), p)) hit = 'bag';
+  else for (let i = plan.obs.length - 1; i >= 0; i--) if (inside(plan.obs[i], p)) { hit = plan.obs[i].id; break; }
+  plan.sel = hit;
+  if (hit) { const t = target(hit); pdrag = { id: hit, dx: p.x - t.x, dy: p.y - t.y }; pc.setPointerCapture(e.pointerId); }
+  renderEditor(); drawPlan();
+});
+pc.addEventListener('pointermove', e => {
+  if (!pdrag) return; const p = toCm(e), t = target(pdrag.id);
+  t.x = Math.round(p.x - pdrag.dx); t.y = Math.round(p.y - pdrag.dy); snapItem(pdrag.id);
+  drawPlan(); updateReadout();
+});
+const pEnd = () => { if (pdrag) { pdrag = null; savePlan(); renderEditor(); } };
+pc.addEventListener('pointerup', pEnd); pc.addEventListener('pointercancel', pEnd);
+
+function planChanged() { savePlan(); drawPlan(); updateReadout(); }
+$('#roomW').value = plan.room.w; $('#roomL').value = plan.room.l;
+['roomW', 'roomL'].forEach(id => $('#' + id).addEventListener('input', e => {
+  const v = +e.target.value; if (!(v >= 100 && v <= 2000)) return;
+  plan.room[id === 'roomW' ? 'w' : 'l'] = Math.round(v); planChanged();
+}));
+$('#bagRot').addEventListener('input', e => { plan.bag.rot = +e.target.value; planChanged(); });
+$('#tab-plan').addEventListener('click', e => {
+  const b = e.target.closest('[data-pact]'); if (!b) return;
+  const a = b.dataset.pact, it = bagItem();
+  if (a === 'bag90') plan.bag.rot = (Math.round(plan.bag.rot / 90) * 90 + 90) % 360;
+  if (a === 'bagCenter') { plan.bag.x = plan.room.w / 2; plan.bag.y = plan.room.l / 2; }
+  if (a === 'bagCorner') { const B = bounds(corners(it)); plan.bag.x -= B.x0; plan.bag.y -= B.y0; }
+  if (a === 'selBag') plan.sel = 'bag';
+  renderEditor(); planChanged();
+});
+$('#presets').addEventListener('click', e => {
+  const b = e.target.closest('[data-preset]'); if (!b) return;
+  const p = PRESETS[b.dataset.preset], id = plan.nid++;
+  const n = plan.obs.filter(o => o.kind === p.kind).length;
+  plan.obs.push({ id, kind: p.kind, name: n ? `${p.name} ${n + 1}` : p.name, w: p.w, l: p.l, x: plan.room.w / 2, y: plan.room.l / 2, rot: 0 });
+  plan.sel = id; renderEditor(); planChanged(); toast(`${p.name} added — drag it into place`);
+});
+function renderEditor() {
+  $('#olist').innerHTML = plan.obs.map(o => `<button data-sel="${o.id}" class="${plan.sel === o.id ? 'on' : ''}">${esc(o.name)}</button>`).join('');
+  const o = plan.obs.find(x => x.id === plan.sel), ed = $('#editor');
+  if (!o) { ed.innerHTML = ''; return; }
+  ed.innerHTML = `<div class="grid2">
+    <label class="fld">Name<input data-f="name" value="${esc(o.name)}"></label>
+    <label class="fld">Rotation°<input data-f="rot" type="number" inputmode="numeric" value="${Math.round(o.rot)}"></label>
+    <label class="fld">Width cm<input data-f="w" type="number" inputmode="numeric" value="${o.w}"></label>
+    <label class="fld">Length cm<input data-f="l" type="number" inputmode="numeric" value="${o.l}"></label></div>
+    <div class="row" style="justify-content:flex-start;margin-top:8px">
+    <button class="btn" data-o="rot90">⟳ 90°</button><button class="btn" data-o="dup">Duplicate</button><button class="btn" data-o="del" style="color:var(--bad)">Delete</button></div>`;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('#olist').addEventListener('click', e => { const b = e.target.closest('[data-sel]'); if (!b) return; plan.sel = +b.dataset.sel; renderEditor(); drawPlan(); });
+$('#editor').addEventListener('input', e => {
+  const f = e.target.dataset.f, o = plan.obs.find(x => x.id === plan.sel); if (!f || !o) return;
+  if (f === 'name') { o.name = e.target.value.slice(0, 30) || 'Block'; $$('#olist button.on').forEach(b => b.textContent = o.name); }
+  else { const v = +e.target.value; if (!isFinite(v)) return; if (f === 'rot') o.rot = ((v % 360) + 360) % 360; else if (v >= 5 && v <= 2000) o[f] = Math.round(v); }
+  planChanged();
+});
+$('#editor').addEventListener('click', e => {
+  const b = e.target.closest('[data-o]'), o = plan.obs.find(x => x.id === plan.sel); if (!b || !o) return;
+  if (b.dataset.o === 'rot90') o.rot = (Math.round(o.rot / 90) * 90 + 90) % 360;
+  if (b.dataset.o === 'dup') { const id = plan.nid++; plan.obs.push({ ...o, id, name: o.name + ' copy', x: o.x + 20, y: o.y + 20 }); plan.sel = id; }
+  if (b.dataset.o === 'del') { plan.obs = plan.obs.filter(x => x !== o); plan.sel = null; }
+  renderEditor(); planChanged();
+});
+new ResizeObserver(() => { if (S.tab === 'plan') drawPlan(); }).observe($('#pwrap'));
+
+/* ======================== tabs & boot ======================== */
+$$('.tabs button').forEach(b => b.addEventListener('click', () => {
+  S.tab = b.dataset.tab;
+  $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('#tab-view').classList.toggle('active', S.tab === 'view'); $('#tab-plan').classList.toggle('active', S.tab === 'plan');
+  if (S.tab === 'plan') { if (S.mode === 'camera') setMode('preview'); drawPlan(); updateReadout(); } else onResize();
+}));
+renderChips(); buildBag(); resetView();
+setMode('preview');
+renderEditor(); updateReadout();
+if (!window.isSecureContext) toast('Open over HTTPS to enable camera & AR', 4500);
+updateNativeNote();
+</script>
+</body>
+</html>
