@@ -210,6 +210,10 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   <div id="toast"></div>
 </div>
 
+<script>
+// If 3D can't start (no WebGL, or the three.js CDN is blocked), say so instead of hanging on "Loading 3D…"
+window.addEventListener('error', e => { const l = document.getElementById('loading'); if (l) l.textContent = '3D couldn’t start in this browser (' + (e.message || 'error') + '). Try Chrome or Safari on your phone.'; });
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
